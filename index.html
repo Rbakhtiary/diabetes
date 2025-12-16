@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>پیش‌بینی دیابت | Diabetes Predictor</title>
+  <style>
+    :root {
+      --primary-1: #e53935;
+      --primary-0: #2e7d32;
+      --bg-light: #f9fbfd;
+      --border: #ddd;
+      --card-bg: white;
+      --text: #333;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Vazirmatn', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f0f7ff, #f9f9f9);
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(90deg, #4a90e2, #2c5aa0);
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .lang-switch {
+      display: flex;
+      gap: 8px;
+    }
+
+    .flag-btn {
+      width: 36px;
+      height: 26px;
+      border: none;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.2);
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .flag-btn.active {
+      background: white;
+      color: #2c5aa0;
+    }
+
+    .form-section {
+      padding: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: white;
+      transition: border 0.3s;
+    }
+    input:focus {
+      outline: none;
+      border-color: #4a90e2;
+      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: #4a90e2;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .btn:hover {
+      background: #3a7bc8;
+    }
+
+    .result-box {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+    }
+
+    .result-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .result-1 {
+      background: #ffebee;
+      border: 2px solid var(--primary-1);
+      color: var(--primary-1);
+    }
+    .result-1 .result-title::before {
+      content: "⚠️ ";
+    }
+
+    .result-0 {
+      background: #e8f5e9;
+      border: 2px solid var(--primary-0);
+      color: var(--primary-0);
+    }
+    .result-0 .result-title::before {
+      content: "✅ ";
+    }
+
+    .matched-rule {
+      margin-top: 12px;
+      font-size: 0.95rem;
+      padding: 10px;
+      background: rgba(0,0,0,0.03);
+      border-radius: 6px;
+      font-family: monospace;
+    }
+
+    .tooltip-hint {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    /* لود فونت وزیر */
+    @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="title" id="title">پیش‌بینی دیابت</div>
+    <div class="lang-switch">
+      <button class="flag-btn active" data-lang="fa">🇮🇷</button>
+      <button class="flag-btn" data-lang="en">🇬🇧</button>
+    </div>
+  </header>
+
+  <div class="form-section">
+    <div class="form-group">
+      <label for="glucose" id="lbl-glucose">قند خون (Glucose) — mg/dL</label>
+      <input type="number" id="glucose" placeholder="مثال: 120" min="0" step="0.1" required />
+    </div>
+
+    <div class="form-group">
+      <label for="bmi" id="lbl-bmi">شاخص توده بدنی (BMI)</label>
+      <input type="number" id="bmi" placeholder="مثال: 28.5" min="0" step="0.01" required />
+    </div>
+
+    <div class="form-group">
+      <label for="age" id="lbl-age">سن (Age) — سال</label>
+      <input type="number" id="age" placeholder="مثال: 35" min="1" max="120" required />
+    </div>
+
+    <div class="form-group">
+      <label for="dpf" id="lbl-dpf">تابع سابقه خانوادگی دیابت (DPF)</label>
+      <input type="number" id="dpf" placeholder="مثال: 0.45" min="0" step="0.001" required />
+    </div>
+
+    <button class="btn" id="predict-btn">پیش‌بینی نتیجه</button>
+
+    <div class="result-box" id="result-box">
+      <div class="result-title" id="result-title">نتیجه</div>
+      <div id="matched-rule" class="matched-rule"></div>
+      <div class="tooltip-hint" id="tooltip-hint">💡 مطابق با یکی از قوانین تعریف‌شده در مدل.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ترجمه‌ها
+  const translations = {
+    fa: {
+      title: "پیش‌بینی دیابت",
+      lbl_glucose: "قند خون (Glucose) — mg/dL",
+      lbl_bmi: "شاخص توده بدنی (BMI)",
+      lbl_age: "سن (Age) — سال",
+      lbl_dpf: "تابع سابقه خانوادگی دیابت (DPF)",
+      btn_predict: "پیش‌بینی نتیجه",
+      result_diabetes: "⚠️ احتمال دیابت (Class 1)",
+      result_nondiabetes: "✅ احتمال دیابت پایین (Class 0)",
+      rule_applied: "قانون اعمال‌شده:",
+      default_rule: "پیش‌فرض (هیچ قانونی تطبیق نداشت)",
+      tooltip_hint: "💡 مطابق با یکی از قوانین تعریف‌شده در مدل."
+    },
+    en: {
+      title: "Diabetes Prediction",
+      lbl_glucose: "Blood Glucose — mg/dL",
+      lbl_bmi: "Body Mass Index (BMI)",
+      lbl_age: "Age — years",
+      lbl_dpf: "Diabetes Pedigree Function (DPF)",
+      btn_predict: "Predict Result",
+      result_diabetes: "⚠️ Likely Diabetes (Class 1)",
+      result_nondiabetes: "✅ Low Diabetes Risk (Class 0)",
+      rule_applied: "Matched Rule:",
+      default_rule: "Default Rule (no match)",
+      tooltip_hint: "💡 Matches one of the defined classification rules."
+    }
+  };
+
+  let currentLang = 'fa';
+
+  // تابع به‌روزرسانی زبان
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+
+    const t = translations[lang];
+    document.getElementById('title').textContent = t.title;
+    document.getElementById('lbl-glucose').textContent = t.lbl_glucose;
+    document.getElementById('lbl-bmi').textContent = t.lbl_bmi;
+    document.getElementById('lbl-age').textContent = t.lbl_age;
+    document.getElementById('lbl-dpf').textContent = t.lbl_dpf;
+    document.getElementById('predict-btn').textContent = t.btn_predict;
+    document.getElementById('tooltip-hint').textContent = t.tooltip_hint;
+
+    document.querySelectorAll('.flag-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+  }
+
+  // رویداد تغییر زبان
+  document.querySelectorAll('.flag-btn').forEach(btn => {
+    btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+  });
+
+  // موتور قانون‌محور (قوانین دقیق شما)
+  function evaluateRules(glucose, bmi, age, dpf) {
+    // Rules for Class 1
+    if (
+      (glucose > 101 && glucose <= 154 && bmi > 43.3 && age > 29) // Rule 1
+    ) return { class: 1, rule: "Rule 1 for 1.0" };
+
+    if (
+      glucose > 154 // Rule 2
+    ) return { class: 1, rule: "Rule 2 for 1.0" };
+
+    if (
+      glucose > 101 && bmi > 26.7 && dpf > 0.464 && age > 29 // Rule 3
+    ) return { class: 1, rule: "Rule 3 for 1.0" };
+
+    // Rules for Class 0
+    if (
+      glucose <= 154 && bmi <= 26.7 // Rule 1
+    ) return { class: 0, rule: "Rule 1 for 0.0" };
+
+    if (
+      glucose <= 101 // Rule 2
+    ) return { class: 0, rule: "Rule 2 for 0.0" };
+
+    if (
+      glucose <= 154 && age <= 29 // Rule 3
+    ) return { class: 0, rule: "Rule 3 for 0.0" };
+
+    if (
+      dpf > 0.287 && dpf <= 0.307 // Rule 4
+    ) return { class: 0, rule: "Rule 4 for 0.0" };
+
+    if (
+      glucose <= 154 && bmi <= 43.3 && dpf <= 0.464 // Rule 5
+    ) return { class: 0, rule: "Rule 5 for 0.0" };
+
+    // Default
+    return { class: 0, rule: "Default Rule" };
+  }
+
+  // Submit
+  document.getElementById('predict-btn').addEventListener('click', () => {
+    const g = parseFloat(document.getElementById('glucose').value);
+    const b = parseFloat(document.getElementById('bmi').value);
+    const a = parseFloat(document.getElementById('age').value);
+    const d = parseFloat(document.getElementById('dpf').value);
+
+    if ([g, b, a, d].some(isNaN)) {
+      alert(currentLang === 'fa' ? "لطفاً همه فیلدها را پر کنید." : "Please fill all fields.");
+      return;
+    }
+
+    const result = evaluateRules(g, b, a, d);
+    const box = document.getElementById('result-box');
+    const titleEl = document.getElementById('result-title');
+    const ruleEl = document.getElementById('matched-rule');
+    const t = translations[currentLang];
+
+    box.className = "result-box " + (result.class === 1 ? "result-1" : "result-0");
+    
+    titleEl.textContent = result.class === 1 ? t.result_diabetes : t.result_nondiabetes;
+    
+    const ruleText = result.rule === "Default Rule" 
+      ? t.default_rule 
+      : `${t.rule_applied} ${result.rule}`;
+    ruleEl.textContent = ruleText;
+
+    box.style.display = 'block';
+  });
+
+  // راه‌اندازی اولیه
+  setLanguage('fa');
+</script>
+
+</body>
+</html>
